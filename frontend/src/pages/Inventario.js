@@ -16,7 +16,6 @@ const Inventario = () => {
     });
     const [editMode, setEditMode] = useState(false);
 
-    // Estados para filtrado
     const [busqueda, setBusqueda] = useState('');
     const [filtroCategoria, setFiltroCategoria] = useState('');
 
@@ -33,7 +32,7 @@ const Inventario = () => {
             setProductos(resProd);
             setCategorias(resCat);
         } catch (error) {
-            console.error("Error cargando inventario:", error);
+            console.error(error);
         }
     };
 
@@ -45,27 +44,49 @@ const Inventario = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
+            const payload = {
+                nombre: form.nombre,
+                descripcion: form.descripcion,
+                precio_venta: parseFloat(form.precio_venta),
+                stock_actual: parseInt(form.stock_actual, 10),
+                stock_minimo: parseInt(form.stock_minimo, 10),
+                id_categoria: parseInt(form.id_categoria, 10)
+            };
+
             if (editMode) {
-                await api.put('productos', form.id_producto, form);
+                await api.put('productos', form.id_producto, payload);
             } else {
-                await api.post('productos', form);
+                await api.post('productos', payload);
             }
             resetForm();
             cargarDatos();
         } catch (error) {
-            console.error("Error al procesar producto:", error);
+            console.error(error);
+            alert("Error al procesar producto. Verifica los datos.");
         }
     };
 
     const handleEdit = (item) => {
         setEditMode(true);
-        setForm(item);
+        setForm({
+            id_producto: item.id_producto,
+            nombre: item.nombre,
+            descripcion: item.descripcion,
+            precio_venta: item.precio_venta,
+            stock_actual: item.stock_actual,
+            stock_minimo: item.stock_minimo,
+            id_categoria: item.id_categoria
+        });
     };
 
     const handleDelete = async (id) => {
         if (window.confirm("¿Estás seguro de eliminar este producto?")) {
-            await api.delete('productos', id);
-            cargarDatos();
+            try {
+                await api.delete('productos', id);
+                cargarDatos();
+            } catch (error) {
+                console.error(error);
+            }
         }
     };
 
@@ -150,7 +171,7 @@ const Inventario = () => {
                     onChange={(e) => setBusqueda(e.target.value)}
                 />
                 <select
-                className="search-select"
+                    className="search-select"
                     value={filtroCategoria}
                     onChange={(e) => setFiltroCategoria(e.target.value)}
                     style={{ marginLeft: '10px' }}
@@ -201,7 +222,7 @@ const Inventario = () => {
                             </td>
                             <td>{item.stock_minimo}</td>
                             <td>
-                                {categorias.find(c => c.id_categoria === item.id_categoria)?.nombre || item.id_categoria}
+                                {item.nombre_categoria || item.id_categoria}
                             </td>
                             <td>
                                 <button className="btn-edit" onClick={() => handleEdit(item)}>Editar</button>

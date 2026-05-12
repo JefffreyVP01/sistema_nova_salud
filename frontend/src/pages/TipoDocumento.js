@@ -15,7 +15,7 @@ const TipoDocumento = () => {
             const res = await api.get('tipo_documento');
             setData(res);
         } catch (error) {
-            console.error("Error al cargar tipo de documento:", error);
+            console.error(error);
         }
     };
 
@@ -30,21 +30,31 @@ const TipoDocumento = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
+            const payload = {
+                nombre: form.nombre,
+                estado: form.estado ? 1 : 0
+            };
+
             if (editMode) {
-                await api.put('tipo_documento', form.id_tipo_documento, form);
+                await api.put('tipo_documento', form.id_tipo_documento, payload);
             } else {
-                await api.post('tipo_documento', form);
+                await api.post('tipo_documento', payload);
             }
             resetForm();
             cargarDatos();
         } catch (error) {
-            console.error("Error al guardar:", error);
+            console.error(error);
+            alert("Error al guardar el tipo de documento.");
         }
     };
 
     const handleEdit = (item) => {
         setEditMode(true);
-        setForm(item);
+        setForm({
+            id_tipo_documento: item.id_tipo_documento,
+            nombre: item.nombre,
+            estado: item.estado === 1
+        });
     };
 
     const handleDelete = async (id) => {
@@ -53,7 +63,7 @@ const TipoDocumento = () => {
                 await api.delete('tipo_documento', id);
                 cargarDatos();
             } catch (error) {
-                console.error("Error al eliminar:", error);
+                console.error(error);
             }
         }
     };
@@ -67,7 +77,6 @@ const TipoDocumento = () => {
         <div>
             <h2 className="page-title">Administración de Tipos de Documento</h2>
 
-            {/* FORMULARIO */}
             <form onSubmit={handleSubmit} className="admin-form">
                 <div className="form-group">
                     <label>Nombre:</label>
@@ -83,7 +92,6 @@ const TipoDocumento = () => {
 
             <hr />
 
-            {/* TABLA */}
             <table className="main-table">
                 <thead>
                     <tr>
@@ -98,7 +106,7 @@ const TipoDocumento = () => {
                         <tr key={item.id_tipo_documento}>
                             <td>{item.id_tipo_documento}</td>
                             <td>{item.nombre}</td>
-                            <td>{item.estado ? 'Activo' : 'Inactivo'}</td>
+                            <td>{item.estado === 1 ? 'Activo' : 'Inactivo'}</td>
                             <td>
                                 <button className="btn-edit" onClick={() => handleEdit(item)}>Editar</button>
                                 <button className="btn-delete" onClick={() => handleDelete(item.id_tipo_documento)}>Borrar</button>

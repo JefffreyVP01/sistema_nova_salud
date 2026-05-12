@@ -22,6 +22,9 @@ const Usuarios = () => {
     });
     const [editMode, setEditMode] = useState(false);
 
+    const [busqueda, setBusqueda] = useState('');
+    const [filtroRol, setFiltroRol] = useState('');
+
     useEffect(() => {
         cargarDatos();
     }, []);
@@ -37,7 +40,7 @@ const Usuarios = () => {
             setRoles(resRoles);
             setTiposDoc(resDocs);
         } catch (error) {
-            console.error("Error cargando datos:", error);
+            console.error(error);
         }
     };
 
@@ -46,25 +49,110 @@ const Usuarios = () => {
         setForm({ ...form, [name]: type === 'checkbox' ? checked : value });
     };
 
+    const validarFormulario = () => {
+        const { nombres, apellidos, id_tipo_documento, numero_documento, fecha_nacimiento, direccion, celular, correo, clave, id_rol } = form;
+
+        if (!nombres.trim() || !apellidos.trim() || !id_tipo_documento || !numero_documento.trim() || !fecha_nacimiento || !direccion.trim() || !celular.trim() || !correo.trim() || !id_rol) {
+            alert("Error: Todos los campos son obligatorios y no pueden estar vacíos.");
+            return false;
+        }
+
+        if (!editMode && !clave.trim()) {
+            alert("Error: La clave es obligatoria al registrar un nuevo usuario.");
+            return false;
+        }
+
+        const tipoDocSeleccionado = tiposDoc.find(t => t.id_tipo_documento.toString() === id_tipo_documento.toString());
+        const nombreDoc = tipoDocSeleccionado ? tipoDocSeleccionado.nombre.toUpperCase() : '';
+        const docTrim = numero_documento.trim();
+
+        if (nombreDoc === 'DNI') {
+            if (docTrim.length !== 8 || isNaN(docTrim)) {
+                alert("Error: El DNI debe contener exactamente 8 números. No se permiten letras.");
+                return false;
+            }
+        } else if (nombreDoc === 'RUC') {
+            if (docTrim.length !== 11 || isNaN(docTrim)) {
+                alert("Error: El RUC debe contener exactamente 11 números. No se permiten letras.");
+                return false;
+            }
+        } else if (nombreDoc === 'PASAPORTE') {
+            if (docTrim.length < 8 || docTrim.length > 12) {
+                alert("Error: El Pasaporte debe tener entre 8 y 12 caracteres.");
+                return false;
+            }
+        }
+
+        const celTrim = celular.trim();
+        if (celTrim.length !== 9 || isNaN(celTrim) || !celTrim.startsWith('9')) {
+            alert("Error: El celular debe tener exactamente 9 dígitos numéricos y empezar con '9'.");
+            return false;
+        }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(correo.trim())) {
+            alert("Error: Ingrese un correo electrónico válido.");
+            return false;
+        }
+
+        return true;
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        if (!validarFormulario()) {
+            return;
+        }
+
         try {
+            const payload = {
+                nombres: form.nombres.trim(),
+                apellidos: form.apellidos.trim(),
+                id_tipo_documento: parseInt(form.id_tipo_documento, 10),
+                numero_documento: form.numero_documento.trim(),
+                fecha_nacimiento: form.fecha_nacimiento,
+                direccion: form.direccion.trim(),
+                celular: form.celular.trim(),
+                correo: form.correo.trim(),
+                id_rol: parseInt(form.id_rol, 10),
+                estado: form.estado ? 1 : 0
+            };
+
+            if (!editMode || form.clave.trim() !== '') {
+                payload.clave = form.clave;
+            }
+
             if (editMode) {
-                await api.put('usuarios', form.id_usuario, form);
+                await api.put('usuarios', form.id_usuario, payload);
             } else {
-                await api.post('usuarios', form);
+                await api.post('usuarios', payload);
             }
             resetForm();
             cargarDatos();
         } catch (error) {
-            console.error("Error al procesar:", error);
+            console.error(error);
+            alert("Error al procesar usuario. Verifica los datos o si el documento ya está registrado.");
         }
     };
 
     const handleEdit = (item) => {
         setEditMode(true);
         const fechaFormateada = item.fecha_nacimiento ? item.fecha_nacimiento.split('T')[0] : '';
-        setForm({ ...item, fecha_nacimiento: fechaFormateada });
+        setForm({
+            id_usuario: item.id_usuario,
+            nombres: item.nombres,
+            apellidos: item.apellidos,
+            id_tipo_documento: item.id_tipo_documento,
+            numero_documento: item.numero_documento,
+            fecha_nacimiento: fechaFormateada,
+            direccion: item.direccion || '',
+            celular: item.celular || '',
+            correo: item.correo || '',
+            clave: '', 
+            id_rol: item.id_rol,
+            estado: item.estado === 1
+        });
     };
 
     const resetForm = () => {
@@ -87,21 +175,23 @@ const Usuarios = () => {
 
     const handleDelete = async (id) => {
         if (window.confirm("¿Estás seguro de eliminar este usuario?")) {
-            await api.delete('usuarios', id);
-            cargarDatos();
+            try {
+                await api.delete('usuarios', id);
+                cargarDatos();
+            } catch (error) {
+                console.error(error);
+            }
         }
     };
 
-    const [busqueda, setBusqueda] = useState('');
-    const [filtroRol, setFiltroRol] = useState('');
-
     const resultadosBusqueda = usuarios.filter(item => {
+        const term = busqueda.toLowerCase();
         const coincideTexto =
-            item.nombres.toLowerCase().includes(busqueda.toLowerCase()) ||
-            item.apellidos.toLowerCase().includes(busqueda.toLowerCase()) ||
-            item.numero_documento.includes(busqueda) ||
-            item.correo.toLowerCase().includes(busqueda.toLowerCase()) ||
-            item.celular.includes(busqueda);
+            (item.nombres || '').toLowerCase().includes(term) ||
+            (item.apellidos || '').toLowerCase().includes(term) ||
+            (item.numero_documento || '').includes(term) ||
+            (item.correo || '').toLowerCase().includes(term) ||
+            (item.celular || '').includes(term);
 
         const coincideRol = filtroRol === '' || item.id_rol.toString() === filtroRol;
 
@@ -116,7 +206,7 @@ const Usuarios = () => {
     return (
         <div>
             <h2 className="page-title">Gestión de Usuarios</h2>
-            <form onSubmit={handleSubmit} className="admin-form" style={{ maxWidth: '100%' }}>
+            <form onSubmit={handleSubmit} className="admin-form" style={{ maxWidth: '100%' }} noValidate>
                 <div className="form-row">
                     <div className="form-group">
                         <label>Nombres:</label>
@@ -159,7 +249,7 @@ const Usuarios = () => {
                     </div>
                     <div className="form-group">
                         <label>Clave:</label>
-                        <input type="password" name="clave" value={form.clave} onChange={handleChange} required={!editMode} />
+                        <input type="password" name="clave" value={form.clave} onChange={handleChange} required={!editMode} placeholder={editMode ? "Dejar en blanco para mantener actual" : ""} />
                     </div>
                     <div className="form-group">
                         <label>Rol:</label>
@@ -227,14 +317,14 @@ const Usuarios = () => {
                             <td>{item.id_usuario}</td>
                             <td>{item.nombres}</td>
                             <td>{item.apellidos}</td>
-                            <td>{item.id_tipo_documento}</td>
+                            <td>{item.tipo_documento || item.id_tipo_documento}</td>
                             <td>{item.numero_documento}</td>
                             <td>{item.fecha_nacimiento ? item.fecha_nacimiento.split('T')[0] : ''}</td>
                             <td>{item.direccion}</td>
                             <td>{item.celular}</td>
                             <td>{item.correo}</td>
-                            <td>{item.id_rol}</td>
-                            <td>{item.estado ? 'Activo' : 'Inactivo'}</td>
+                            <td>{item.rol || item.id_rol}</td>
+                            <td>{item.estado === 1 ? 'Activo' : 'Inactivo'}</td>
                             <td>
                                 <button className="btn-edit" onClick={() => handleEdit(item)}>Editar</button>
                                 <button className="btn-delete" onClick={() => handleDelete(item.id_usuario)}>Borrar</button>

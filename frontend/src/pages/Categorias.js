@@ -15,7 +15,7 @@ const Categorias = () => {
             const res = await api.get('categorias');
             setData(res);
         } catch (error) {
-            console.error("Error al cargar categorías:", error);
+            console.error(error);
         }
     };
 
@@ -30,21 +30,33 @@ const Categorias = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
+            const payload = {
+                nombre: form.nombre,
+                descripcion: form.descripcion,
+                estado: form.estado ? 1 : 0 
+            };
+
             if (editMode) {
-                await api.put('categorias', form.id_categoria, form);
+                await api.put('categorias', form.id_categoria, payload);
             } else {
-                await api.post('categorias', form);
+                await api.post('categorias', payload);
             }
             resetForm();
             cargarDatos();
         } catch (error) {
-            console.error("Error al guardar:", error);
+            console.error(error);
+            alert("Error al guardar la categoría.");
         }
     };
 
     const handleEdit = (item) => {
         setEditMode(true);
-        setForm(item);
+        setForm({
+            id_categoria: item.id_categoria,
+            nombre: item.nombre,
+            descripcion: item.descripcion,
+            estado: item.estado === 1 
+        });
     };
 
     const handleDelete = async (id) => {
@@ -53,7 +65,7 @@ const Categorias = () => {
                 await api.delete('categorias', id);
                 cargarDatos();
             } catch (error) {
-                console.error("Error al eliminar:", error);
+                console.error(error);
             }
         }
     };
@@ -67,7 +79,6 @@ const Categorias = () => {
         <div>
             <h2 className="page-title">Administración de Categorías</h2>
 
-            {/* FORMULARIO */}
             <form onSubmit={handleSubmit} className="admin-form">
                 <div className="form-group">
                     <label>Nombre:</label>
@@ -75,19 +86,18 @@ const Categorias = () => {
                 </div>
                 <div className="form-group">
                     <label>Descripción:</label>
-                    <input type="text" name="descripcion" value={form.descripcion} onChange={handleChange} />
+                    <input type="text" name="descripcion" value={form.descripcion} onChange={handleChange} required />
                 </div>
                 <div className="form-group check-group">
                     <label>Estado (Habilitado):</label>
                     <input type="checkbox" name="estado" checked={form.estado} onChange={handleChange} />
                 </div>
-                <button type="submit" className="btn-save">{editMode ? 'Actualizar Categoria' : 'Guardar Categoria'}</button>
+                <button type="submit" className="btn-save">{editMode ? 'Actualizar Categoría' : 'Guardar Categoría'}</button>
                 {editMode && <button type="button" onClick={resetForm} className="btn-cancel">Cancelar</button>}
             </form>
 
             <hr />
 
-            {/* TABLA */}
             <table className="main-table">
                 <thead>
                     <tr>
@@ -104,7 +114,7 @@ const Categorias = () => {
                             <td>{item.id_categoria}</td>
                             <td>{item.nombre}</td>
                             <td>{item.descripcion}</td>
-                            <td>{item.estado ? 'Activo' : 'Inactivo'}</td>
+                            <td>{item.estado === 1 ? 'Activo' : 'Inactivo'}</td>
                             <td>
                                 <button className="btn-edit" onClick={() => handleEdit(item)}>Editar</button>
                                 <button className="btn-delete" onClick={() => handleDelete(item.id_categoria)}>Borrar</button>

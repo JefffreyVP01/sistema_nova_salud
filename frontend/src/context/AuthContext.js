@@ -3,7 +3,7 @@ import React, { createContext, useState, useContext } from 'react';
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
-    // Al iniciar, intentamos recuperar el usuario del localStorage para no perder la sesión
+    
     const [user, setUser] = useState(() => {
         const savedUser = localStorage.getItem('usuario_sesion');
         return savedUser ? JSON.parse(savedUser) : null;

@@ -15,7 +15,7 @@ const Roles = () => {
             const res = await api.get('roles');
             setData(res);
         } catch (error) {
-            console.error("Error al cargar roles:", error);
+            console.error(error);
         }
     };
 
@@ -30,21 +30,31 @@ const Roles = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
+            const payload = {
+                nombre: form.nombre,
+                estado: form.estado ? 1 : 0
+            };
+
             if (editMode) {
-                await api.put('roles', form.id_rol, form);
+                await api.put('roles', form.id_rol, payload);
             } else {
-                await api.post('roles', form);
+                await api.post('roles', payload);
             }
             resetForm();
             cargarDatos();
         } catch (error) {
-            console.error("Error al guardar:", error);
+            console.error(error);
+            alert("Error al guardar el rol.");
         }
     };
 
     const handleEdit = (item) => {
         setEditMode(true);
-        setForm(item);
+        setForm({
+            id_rol: item.id_rol,
+            nombre: item.nombre,
+            estado: item.estado === 1
+        });
     };
 
     const handleDelete = async (id) => {
@@ -53,7 +63,7 @@ const Roles = () => {
                 await api.delete('roles', id);
                 cargarDatos();
             } catch (error) {
-                console.error("Error al eliminar:", error);
+                console.error(error);
             }
         }
     };
@@ -67,7 +77,6 @@ const Roles = () => {
         <div>
             <h2 className="page-title">Administración de Roles</h2>
 
-            {/* FORMULARIO */}
             <form onSubmit={handleSubmit} className="admin-form">
                 <div className="form-group">
                     <label>Nombre:</label>
@@ -83,7 +92,6 @@ const Roles = () => {
 
             <hr />
 
-            {/* TABLA */}
             <table className="main-table">
                 <thead>
                     <tr>
@@ -98,7 +106,7 @@ const Roles = () => {
                         <tr key={item.id_rol}>
                             <td>{item.id_rol}</td>
                             <td>{item.nombre}</td>
-                            <td>{item.estado ? 'Activo' : 'Inactivo'}</td>
+                            <td>{item.estado === 1 ? 'Activo' : 'Inactivo'}</td>
                             <td>
                                 <button className="btn-edit" onClick={() => handleEdit(item)}>Editar</button>
                                 <button className="btn-delete" onClick={() => handleDelete(item.id_rol)}>Borrar</button>

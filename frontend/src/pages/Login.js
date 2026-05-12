@@ -20,24 +20,14 @@ const Login = () => {
     const manejarLogin = async (e) => {
         e.preventDefault();
         try {
-            // 1. Llamada real al backend usando tu api.js
-            // Ajusta 'usuarios/login' según como lo tenga tu compañero
             const res = await api.post('usuarios/login', credenciales);
 
-            if (res && res.id_usuario) {
+            if (res && res.user) { 
                 setError(false);
 
-                // 2. Guardamos todos los datos que devuelve la DB en el contexto
-                login({
-                    id_usuario: res.id_usuario,
-                    nombre: res.nombres,        // Nombre obtenido de la DB
-                    apellido: res.apellidos,    // Asegúrate de traer el apellido también
-                    id_rol: res.id_rol,
-                    correo: res.correo
-                });
+                login(res.user); 
 
-                // 3. Mensaje personalizado con el nombre de la DB
-                alert(`Bienvenido al sistema, ${res.nombres}`);
+                alert(`Bienvenido al sistema, ${res.user.nombres}`);
                 navigate('/ventas');
             } else {
                 setError(true);

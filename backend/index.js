@@ -1,13 +1,5 @@
 const express = require("express");
 const cors = require("cors");
-const app = express();
-const PORT = 3000;
-
-// middleware
-app.use(cors());
-app.use(express.json()); // para que el servidor entienda el formato json de react
-
-// importar los archivos de las rutas
 const rolesRoutes = require("./routes/roles");
 const tipoDocRoutes = require("./routes/tipo_documento");
 const categoriasRoutes = require("./routes/categorias");
@@ -18,23 +10,28 @@ const ventasRoutes = require("./routes/ventas");
 const detalleVentasRoutes = require("./routes/detalle_ventas");
 const metodoPagoRoutes = require("./routes/metodo_pago");
 
-// registrarrrutas
-app.use("/roles", rolesRoutes);
-app.use("/tipos-documento", tipoDocRoutes);
-app.use("/categorias", categoriasRoutes);
-app.use("/usuarios", usuariosRoutes);
-app.use("/clientes", clientesRoutes);
-app.use("/productos", productosRoutes);
-app.use("/ventas", ventasRoutes);
-app.use("/detalle-ventas", detalleVentasRoutes);
-app.use("/metodos-pago", metodoPagoRoutes);
+const app = express();
 
-// ruta raiz prueba
+// APP CONFIG - MIDDLEWARE
+const PORT = 3000;
+app.use(cors());
+app.use(express.json());
+
+app.use("/api/roles", rolesRoutes);
+app.use("/api/tipo_documento", tipoDocRoutes);
+app.use("/api/categorias", categoriasRoutes);
+app.use("/api/usuarios", usuariosRoutes);
+app.use("/api/clientes", clientesRoutes);
+app.use("/api/productos", productosRoutes);
+app.use("/api/ventas", ventasRoutes);
+app.use("/api/detalle_ventas", detalleVentasRoutes);
+app.use("/api/metodo_pago", metodoPagoRoutes);
+
 app.get("/", (req, res) => {
     res.send("API de Sistema Nova Salud funcionando correctamente");
 });
 
-// iniciar servidor
+// INICIAR SERVIDOR
 app.listen(PORT, () => {
     console.log(`Servidor de la Botica escuchando en http://localhost:${PORT}`);
 });

@@ -15,7 +15,7 @@ const MetodoPago = () => {
             const res = await api.get('metodo_pago');
             setData(res);
         } catch (error) {
-            console.error("Error al cargar método de pago:", error);
+            console.error(error);
         }
     };
 
@@ -30,21 +30,31 @@ const MetodoPago = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
+            const payload = {
+                nombre: form.nombre,
+                estado: form.estado ? 1 : 0
+            };
+
             if (editMode) {
-                await api.put('metodo_pago', form.id_metodo_pago, form);
+                await api.put('metodo_pago', form.id_metodo_pago, payload);
             } else {
-                await api.post('metodo_pago', form);
+                await api.post('metodo_pago', payload);
             }
             resetForm();
             cargarDatos();
         } catch (error) {
-            console.error("Error al guardar:", error);
+            console.error(error);
+            alert("Error al guardar el método de pago.");
         }
     };
 
     const handleEdit = (item) => {
         setEditMode(true);
-        setForm(item);
+        setForm({
+            id_metodo_pago: item.id_metodo_pago,
+            nombre: item.nombre,
+            estado: item.estado === 1
+        });
     };
 
     const handleDelete = async (id) => {
@@ -53,7 +63,7 @@ const MetodoPago = () => {
                 await api.delete('metodo_pago', id);
                 cargarDatos();
             } catch (error) {
-                console.error("Error al eliminar:", error);
+                console.error(error);
             }
         }
     };
@@ -67,7 +77,6 @@ const MetodoPago = () => {
         <div>
             <h2 className="page-title">Administración de Métodos de Pago</h2>
 
-            {/* FORMULARIO */}
             <form onSubmit={handleSubmit} className="admin-form">
                 <div className="form-group">
                     <label>Nombre:</label>
@@ -83,7 +92,6 @@ const MetodoPago = () => {
 
             <hr />
 
-            {/* TABLA */}
             <table className="main-table">
                 <thead>
                     <tr>
@@ -94,12 +102,11 @@ const MetodoPago = () => {
                     </tr>
                 </thead>
                 <tbody>
-                    {/* Aquí mapearás los datos que vengan del backend */}
                     {data.map((item) => (
                         <tr key={item.id_metodo_pago}>
                             <td>{item.id_metodo_pago}</td>
                             <td>{item.nombre}</td>
-                            <td>{item.estado ? 'Activo' : 'Inactivo'}</td>
+                            <td>{item.estado === 1 ? 'Activo' : 'Inactivo'}</td>
                             <td>
                                 <button className="btn-edit" onClick={() => handleEdit(item)}>Editar</button>
                                 <button className="btn-delete" onClick={() => handleDelete(item.id_metodo_pago)}>Borrar</button>
