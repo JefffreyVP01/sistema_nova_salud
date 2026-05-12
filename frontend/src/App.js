@@ -8,26 +8,48 @@ import MetodoPago from './pages/MetodoPago';
 import Categorias from './pages/Categorias';
 import Roles from './pages/Roles';
 import TipoDocumento from './pages/TipoDocumento';
+import Usuarios from './pages/Usuarios';
+import Clientes from './pages/Clientes';
+import { useAuth } from './context/AuthContext';
+
+const ProtectedByRole = ({ children, allowedRoles }) => {
+    const { user } = useAuth();
+    if (!allowedRoles.includes(user?.id_rol)) {
+        return <Navigate to="/ventas" />; 
+    }
+    return children;
+};
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Ruta del Login sola, sin menús */}
         <Route path="/login" element={<Login />} />
 
-        {/* Todas estas rutas van DENTRO del Dashboard (con el menú lateral) */}
         <Route path="/" element={<DashboardLayout />}>
-          <Route path="inventario" element={<Inventario />} />
+          {/* Rutas accesibles por todos (Admin, Vendedor, Almacenero) */}
           <Route path="ventas" element={<Ventas />} />
-          <Route path="metodo_pago" element={<MetodoPago />} />
-          <Route path="categorias" element={<Categorias />} />
-          <Route path="roles" element={<Roles />} />
-          <Route path="tipo_documento" element={<TipoDocumento />} />
-          {/* Aquí irían las demás como clientes, staff, etc. */}
+          <Route path="inventario" element={<Inventario />} />
+          <Route path="clientes" element={<Clientes />} />
+
+          {/* Sección de Mantenimiento: Protegida solo para el Admin */}
+          <Route path="metodo_pago" element={
+            <ProtectedByRole allowedRoles={[1]}><MetodoPago /></ProtectedByRole>
+          } />
+          <Route path="categorias" element={
+            <ProtectedByRole allowedRoles={[1]}><Categorias /></ProtectedByRole>
+          } />
+          <Route path="roles" element={
+            <ProtectedByRole allowedRoles={[1]}><Roles /></ProtectedByRole>
+          } />
+          <Route path="tipo_documento" element={
+            <ProtectedByRole allowedRoles={[1]}><TipoDocumento /></ProtectedByRole>
+          } />
+          <Route path="usuarios" element={
+            <ProtectedByRole allowedRoles={[1]}><Usuarios /></ProtectedByRole>
+          } />
         </Route>
 
-        {/* Si escriben cualquier otra cosa, mandarlos al login */}
         <Route path="*" element={<Navigate to="/login" />} />
       </Routes>
     </BrowserRouter>

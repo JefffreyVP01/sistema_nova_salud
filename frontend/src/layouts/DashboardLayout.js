@@ -12,12 +12,12 @@ const DashboardLayout = () => {
     }
 
     return (
-        <div style={{ display: 'flex' }}>
+        <div className="dashboard-container">
             {/* El Menú Lateral fijo */}
             <Sidebar />
 
             {/* El contenido de la derecha que cambiará según la ruta */}
-            <main style={{ flex: 1, padding: '20px' }}>
+            <main className="main-content">
                 <Outlet /> 
             </main>
         </div>

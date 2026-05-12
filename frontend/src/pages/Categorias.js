@@ -1,12 +1,24 @@
 import React, { useState, useEffect } from 'react';
+import { api } from '../api/api';
 
 const Categorias = () => {
-    // 1. Estado para la lista de registros y para el formulario
     const [data, setData] = useState([]);
     const [form, setForm] = useState({ id_categoria: null, nombre: '', descripcion: '', estado: true });
     const [editMode, setEditMode] = useState(false);
 
-    // 2. Función para capturar inputs
+    useEffect(() => {
+        cargarDatos();
+    }, []);
+
+    const cargarDatos = async () => {
+        try {
+            const res = await api.get('categorias');
+            setData(res);
+        } catch (error) {
+            console.error("Error al cargar categorías:", error);
+        }
+    };
+
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target;
         setForm({
@@ -15,22 +27,35 @@ const Categorias = () => {
         });
     };
 
-    // 3. Funciones (Aquí conectarás con tu carpeta API luego)
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        if (editMode) {
-            console.log("Actualizando:", form);
-            // Aquí irá tu fetch PUT
-        } else {
-            console.log("Creando:", form);
-            // Aquí irá tu fetch POST
+        try {
+            if (editMode) {
+                await api.put('categorias', form.id_categoria, form);
+            } else {
+                await api.post('categorias', form);
+            }
+            resetForm();
+            cargarDatos();
+        } catch (error) {
+            console.error("Error al guardar:", error);
         }
-        resetForm();
     };
 
     const handleEdit = (item) => {
         setEditMode(true);
-        setForm(item); // Llena el formulario con los datos del registro
+        setForm(item);
+    };
+
+    const handleDelete = async (id) => {
+        if (window.confirm("¿Estás seguro de eliminar esta categoría?")) {
+            try {
+                await api.delete('categorias', id);
+                cargarDatos();
+            } catch (error) {
+                console.error("Error al eliminar:", error);
+            }
+        }
     };
 
     const resetForm = () => {
@@ -40,33 +65,30 @@ const Categorias = () => {
 
     return (
         <div>
-            <h2>Administración de Categorías</h2>
+            <h2 className="page-title">Administración de Categorías</h2>
 
             {/* FORMULARIO */}
-            <form onSubmit={handleSubmit}>
-                <div>
+            <form onSubmit={handleSubmit} className="admin-form">
+                <div className="form-group">
                     <label>Nombre:</label>
                     <input type="text" name="nombre" value={form.nombre} onChange={handleChange} required />
                 </div>
-
-                <div>
+                <div className="form-group">
                     <label>Descripción:</label>
                     <input type="text" name="descripcion" value={form.descripcion} onChange={handleChange} />
                 </div>
-
-                <div>
+                <div className="form-group check-group">
                     <label>Estado (Habilitado):</label>
                     <input type="checkbox" name="estado" checked={form.estado} onChange={handleChange} />
                 </div>
-
-                <button type="submit">{editMode ? 'Actualizar' : 'Guardar'}</button>
-                {editMode && <button type="button" onClick={resetForm}>Cancelar</button>}
+                <button type="submit" className="btn-save">{editMode ? 'Actualizar Categoria' : 'Guardar Categoria'}</button>
+                {editMode && <button type="button" onClick={resetForm} className="btn-cancel">Cancelar</button>}
             </form>
 
             <hr />
 
             {/* TABLA */}
-            <table border="1">
+            <table className="main-table">
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -77,7 +99,6 @@ const Categorias = () => {
                     </tr>
                 </thead>
                 <tbody>
-                    {/* Aquí mapearás los datos que vengan del backend */}
                     {data.map((item) => (
                         <tr key={item.id_categoria}>
                             <td>{item.id_categoria}</td>
@@ -85,8 +106,8 @@ const Categorias = () => {
                             <td>{item.descripcion}</td>
                             <td>{item.estado ? 'Activo' : 'Inactivo'}</td>
                             <td>
-                                <button onClick={() => handleEdit(item)}>Editar</button>
-                                <button onClick={() => console.log("Eliminando", item.id_categoria)}>Borrar</button>
+                                <button className="btn-edit" onClick={() => handleEdit(item)}>Editar</button>
+                                <button className="btn-delete" onClick={() => handleDelete(item.id_categoria)}>Borrar</button>
                             </td>
                         </tr>
                     ))}

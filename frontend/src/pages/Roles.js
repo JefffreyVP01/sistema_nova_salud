@@ -1,12 +1,24 @@
 import React, { useState, useEffect } from 'react';
+import { api } from '../api/api';
 
 const Roles = () => {
-    // 1. Estado para la lista de registros y para el formulario
     const [data, setData] = useState([]);
     const [form, setForm] = useState({ id_rol: null, nombre: '', estado: true });
     const [editMode, setEditMode] = useState(false);
 
-    // 2. Función para capturar inputs
+    useEffect(() => {
+        cargarDatos();
+    }, []);
+
+    const cargarDatos = async () => {
+        try {
+            const res = await api.get('roles');
+            setData(res);
+        } catch (error) {
+            console.error("Error al cargar roles:", error);
+        }
+    };
+
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target;
         setForm({
@@ -15,22 +27,35 @@ const Roles = () => {
         });
     };
 
-    // 3. Funciones (Aquí conectarás con tu carpeta API luego)
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        if (editMode) {
-            console.log("Actualizando:", form);
-            // Aquí irá tu fetch PUT
-        } else {
-            console.log("Creando:", form);
-            // Aquí irá tu fetch POST
+        try {
+            if (editMode) {
+                await api.put('roles', form.id_rol, form);
+            } else {
+                await api.post('roles', form);
+            }
+            resetForm();
+            cargarDatos();
+        } catch (error) {
+            console.error("Error al guardar:", error);
         }
-        resetForm();
     };
 
     const handleEdit = (item) => {
         setEditMode(true);
-        setForm(item); // Llena el formulario con los datos del registro
+        setForm(item);
+    };
+
+    const handleDelete = async (id) => {
+        if (window.confirm("¿Estás seguro de eliminar este rol?")) {
+            try {
+                await api.delete('roles', id);
+                cargarDatos();
+            } catch (error) {
+                console.error("Error al eliminar:", error);
+            }
+        }
     };
 
     const resetForm = () => {
@@ -40,28 +65,26 @@ const Roles = () => {
 
     return (
         <div>
-            <h2>Administración de Roles</h2>
+            <h2 className="page-title">Administración de Roles</h2>
 
             {/* FORMULARIO */}
-            <form onSubmit={handleSubmit}>
-                <div>
+            <form onSubmit={handleSubmit} className="admin-form">
+                <div className="form-group">
                     <label>Nombre:</label>
                     <input type="text" name="nombre" value={form.nombre} onChange={handleChange} required />
                 </div>
-
-                <div>
+                <div className="form-group check-group">
                     <label>Estado (Habilitado):</label>
                     <input type="checkbox" name="estado" checked={form.estado} onChange={handleChange} />
                 </div>
-
-                <button type="submit">{editMode ? 'Actualizar' : 'Guardar'}</button>
-                {editMode && <button type="button" onClick={resetForm}>Cancelar</button>}
+                <button type="submit" className="btn-save">{editMode ? 'Actualizar Rol' : 'Guardar Rol'}</button>
+                {editMode && <button type="button" onClick={resetForm} className="btn-cancel">Cancelar</button>}
             </form>
 
             <hr />
 
             {/* TABLA */}
-            <table border="1">
+            <table className="main-table">
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -71,15 +94,14 @@ const Roles = () => {
                     </tr>
                 </thead>
                 <tbody>
-                    {/* Aquí mapearás los datos que vengan del backend */}
                     {data.map((item) => (
                         <tr key={item.id_rol}>
                             <td>{item.id_rol}</td>
                             <td>{item.nombre}</td>
                             <td>{item.estado ? 'Activo' : 'Inactivo'}</td>
                             <td>
-                                <button onClick={() => handleEdit(item)}>Editar</button>
-                                <button onClick={() => console.log("Eliminando", item.id_rol)}>Borrar</button>
+                                <button className="btn-edit" onClick={() => handleEdit(item)}>Editar</button>
+                                <button className="btn-delete" onClick={() => handleDelete(item.id_rol)}>Borrar</button>
                             </td>
                         </tr>
                     ))}

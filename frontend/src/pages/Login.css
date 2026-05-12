@@ -1,0 +1,76 @@
+/* Contenedor principal con el color que elegiste */
+.login-container {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: aliceblue;
+}
+
+/* Carta recta, sin sombras y con borde fino */
+.login-card {
+  background: white;
+  padding: 40px;
+  width: 100%;
+  max-width: 300px;
+  text-align: center;
+  border-radius: 15px;
+  border: 1px solid lightblue; /* Un borde sutil para definir la forma */
+}
+
+.login-card h1 {
+  margin-bottom: 25px;
+  margin-top: 0px;
+  color: steelblue;
+  font-size: 28px;
+}
+
+/* Labels alineados a la izquierda (normal) */
+.login-input-group {
+  text-align: left;
+}
+
+.login-input-group label {
+  display: block;
+  color: slategray;
+  font-weight: bold;
+}
+
+/* Inputs ligeramente redondeados como pediste */
+.login-input-group input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid lightsteelblue;
+  border-radius: 15px; /* El toque ligero de redondeo */
+  box-sizing: border-box;
+}
+
+/* Botón firme y plano */
+.btn-login {
+  width: 100%;
+  padding: 12px;
+  background-color: steelblue;
+  color: white;
+  font-size: 16px;
+  border-radius: 15px;
+  border: 1px solid black;
+  cursor: pointer;
+  margin-top: 10px;
+  font-weight: bold;
+}
+
+.btn-login:hover {
+  background-color: #34495e; /* Un tono más oscuro al pasar el mouse */
+}
+
+/* Mensaje de error simple */
+.error-message {
+  color: indianred;
+  border: 1px solid indianred;
+  padding: 10px;
+  margin-bottom: 25px;
+  font-size: 14px;
+  font-weight: bold;
+  text-align: center;
+  border-radius: 15px;
+}
