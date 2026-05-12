@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { api } from '../api/api';
 import './Login.css'
 
 const Login = () => {
@@ -18,22 +19,31 @@ const Login = () => {
 
     const manejarLogin = async (e) => {
         e.preventDefault();
+        try {
+            // 1. Llamada real al backend usando tu api.js
+            // Ajusta 'usuarios/login' según como lo tenga tu compañero
+            const res = await api.post('usuarios/login', credenciales);
 
-        // Simulación de validación (Luego lo conectamos a api.js)
-        if (credenciales.correo === "admin@admin.com" && credenciales.clave === "1234") {
-            setError(false);
+            if (res && res.id_usuario) {
+                setError(false);
 
-            // Pasamos un objeto con los datos que quieras recordar
-            login({
-                id_usuario: 1,
-                nombre: 'Administrador',
-                id_rol: 1,
-                correo: credenciales.correo
-            });
+                // 2. Guardamos todos los datos que devuelve la DB en el contexto
+                login({
+                    id_usuario: res.id_usuario,
+                    nombre: res.nombres,        // Nombre obtenido de la DB
+                    apellido: res.apellidos,    // Asegúrate de traer el apellido también
+                    id_rol: res.id_rol,
+                    correo: res.correo
+                });
 
-            alert("Bienvenido al sistema");
-            navigate('/ventas');
-        } else {
+                // 3. Mensaje personalizado con el nombre de la DB
+                alert(`Bienvenido al sistema, ${res.nombres}`);
+                navigate('/ventas');
+            } else {
+                setError(true);
+            }
+        } catch (err) {
+            console.error("Error en el login:", err);
             setError(true);
         }
     };

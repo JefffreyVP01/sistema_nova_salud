@@ -17,10 +17,12 @@ const Sidebar = () => {
         <nav className="sidebar-container">
             <div>
                 <h1 className="sidebar-title">Nova Salud</h1>
-                <p className="user-info">Sesión: {user?.nombre}</p>
+                <p className="user-info">
+                    Sesión: {user?.nombres} {user?.apellidos}
+                </p>
                 <ul className="sidebar-list">
                     <hr />
-                            <p className="section-label">Operaciones</p>
+                    <p className="section-label">Operaciones</p>
                     <li>
                         <Link to="/ventas">Ventas</Link>
                     </li>

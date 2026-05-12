@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { api } from '../api/api';
 
 const Ventas = () => {
     const location = useLocation();
+    const navigate = useNavigate();
 
     // --- IMPORTANTE: Aquí conectas tu AuthProvider ---
     // Si usas un hook como useAuth, extrae el ID del usuario logueado.
@@ -335,7 +337,12 @@ const Ventas = () => {
                                 <td>{v.id_usuario}</td>
                                 <td>{usuarioInfo ? `${usuarioInfo.nombres} ${usuarioInfo.apellidos}` : 'No encontrado'}</td>
                                 <td>
-                                    <button className="btn-edit" onClick={() => console.log("Ver detalles", v.id_venta)}>Ver detalles</button>
+                                    <button
+                                        className="btn-edit"
+                                        onClick={() => navigate(`/ventas/${v.id_venta}`)}
+                                    >
+                                        Ver detalles
+                                    </button>
                                 </td>
                             </tr>
                         );

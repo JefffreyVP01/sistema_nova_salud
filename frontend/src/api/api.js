@@ -1,4 +1,4 @@
-const BASE_URL = 'http://localhost:4000/api'; // Asegúrate que el puerto coincida con el de tu compañero
+const BASE_URL = 'http://localhost:3000/api'; // Asegúrate que el puerto coincida con el de tu compañero
 
 export const api = {
     get: async (endpoint) => {
